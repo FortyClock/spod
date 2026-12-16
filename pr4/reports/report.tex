@@ -1,0 +1,619 @@
+% !TeX program = xelatex
+% Сборка: xelatex report.tex
+% Персональные данные для титульного листа изменяются в этом блоке.
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage{graphicx}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+    {
+        \setmainfont{Times New Roman}
+        \setsansfont{Times New Roman}
+        \setmonofont{Times New Roman}
+        \newfontfamily\cyrillicfont{Times New Roman}
+        \newfontfamily\cyrillicfontsf{Times New Roman}
+        \newfontfamily\cyrillicfonttt{Times New Roman}
+    }
+    {
+        \setmainfont{Liberation Serif}
+        \setsansfont{Liberation Serif}
+        \setmonofont{Liberation Serif}
+        \newfontfamily\cyrillicfont{Liberation Serif}
+        \newfontfamily\cyrillicfontsf{Liberation Serif}
+        \newfontfamily\cyrillicfonttt{Liberation Serif}
+        \PackageWarningNoLine{report}{Times New Roman is not installed;
+        using Liberation Serif temporarily}
+    }
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\usepackage[left=30mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+
+\newcommand{\Ministry}{МИНОБРНАУКИ РОССИИ}
+\newcommand{\University}{Санкт-Петербургский государственный\\
+электротехнический университет\\
+«ЛЭТИ» им. В.И. Ульянова (Ленина)}
+\newcommand{\Department}{МОЭВМ}
+\newcommand{\StudentName}{Пархоменко М.~С.}
+\newcommand{\StudentGroup}{2304}
+\newcommand{\TeacherName}{Татаринов Ю.~С.}
+\newcommand{\City}{Санкт-Петербург}
+
+\setstretch{1.5}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\normalfont\bfseries\centering}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.5em}{1em}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.5em}{}
+\setlist{nosep,leftmargin=1.25cm}
+\captionsetup{
+    font=normalsize,
+    labelsep=endash,
+    skip=6pt
+}
+\captionsetup[figure]{
+    name=Рисунок,
+    justification=centering,
+    singlelinecheck=false
+}
+\captionsetup[table]{
+    name=Таблица,
+    position=top,
+    justification=raggedright,
+    singlelinecheck=false
+}
+\newcommand{\sectionbreak}{\clearpage}
+\newcommand{\runscreenshot}[3]{%
+  \IfFileExists{screenshots/#1.png}{%
+    На рисунке~\ref{fig:#1} #2.
+    \begin{figure}[H]
+      \centering
+      \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio]{screenshots/#1.png}
+      \caption{#3}
+      \label{fig:#1}
+    \end{figure}
+  }{}%
+}
+\newcommand{\MainResults}{../results/task4_benchmark_summary.csv}
+\newcommand{\ShapeResults}{../results/shapes/task4_benchmark_summary.csv}
+\pgfplotscreateplotcyclelist{task4 marks}{%
+  blue!75!black,mark=*\\%
+  red!75!black,mark=square*,dashed\\%
+  teal!70!black,mark=triangle*,dashdotted\\%
+  black,mark=diamond*,dotted\\%
+}
+\pgfplotsset{
+  task4 axes/.style={
+    width=0.91\linewidth,height=6.5cm,
+    grid=major,
+    cycle list name=task4 marks,
+    unbounded coords=discard,filter discard warning=false,
+    tick label style={font=\small},
+    legend style={at={(0.5,-0.36)},anchor=north,legend columns=-1,font=\small,
+      draw=none}
+  }
+}
+\pgfplotstableset{
+  task4 decimals/.style={fixed,fixed zerofill,precision=#1,use comma,1000 sep={\,}}
+}
+\newcommand{\PlotByProcesses}[4]{%
+  \begin{tikzpicture}
+  \begin{loglogaxis}[task4 axes,xlabel={Число MPI-процессов $K$},ylabel={#2},
+    log basis x=2,xtick={2,4,8,16},xticklabels={2,4,8,16}]
+  \pgfplotsinvokeforeach{1,100,1000}{%
+    \addplot+[restrict expr to domain={\thisrow{constructions}}{##1:##1},
+      unbounded coords=discard,#3]
+      table[col sep=comma,x=processes,y=#1,#4] {\MainResults};
+    \addlegendentry{$L=##1$}
+  }
+  \end{loglogaxis}
+  \end{tikzpicture}%
+}
+\newcommand{\PlotByVolume}[2]{%
+  \begin{tikzpicture}
+  \begin{loglogaxis}[task4 axes,xlabel={Число построений $L$},ylabel={#2},
+    xtick={1,100,1000},xticklabels={1,100,1000}]
+  \pgfplotsinvokeforeach{2,4,8,16}{%
+    \addplot+[restrict expr to domain={\thisrow{processes}}{##1:##1},
+      unbounded coords=discard]
+      table[col sep=comma,x=constructions,y=#1] {\MainResults};
+    \addlegendentry{$K=##1$}
+  }
+  \end{loglogaxis}
+  \end{tikzpicture}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{center}
+        \Ministry
+
+        \University
+
+        Кафедра \Department
+    \end{center}
+
+    \vspace{2cm}
+
+    \begin{center}
+        \textbf{ОТЧЕТ}
+
+        по практической работе №~4
+
+        по дисциплине «Системы параллельной обработки данных»
+
+        \vspace{0.5cm}
+        Тема: «Виртуальные топологии»
+    \end{center}
+
+    \vspace{2cm}
+
+    \begin{flushright}
+        \begin{minipage}{0.8\textwidth}
+            \begin{tabularx}{\linewidth}{@{}p{4.8cm}
+                >{\centering\arraybackslash}p{2.8cm} X@{}}
+                Студент гр. \StudentGroup
+                & \rule{2.5cm}{0.4pt} & \StudentName\\
+                & подпись & \\[0.8cm]
+                Преподаватель
+                & \rule{2.5cm}{0.4pt} & \TeacherName\\
+                & подпись &
+            \end{tabularx}
+        \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        \City\\
+        2026
+    \end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+\section{Цель работы}
+
+Изучить способы задания виртуальной топологии MPI, построить двумерную
+декартову решётку с сохранением рангов и определить координаты процессов.
+
+\section{Формулировка задания}
+
+\textbf{ЛР5 «Виртуальные топологии», задание №~1.}
+
+В главном процессе дано целое число $N>1$, причём известно, что количество
+процессов $K$ делится на $N$. Переслать число $N$ во все процессы, после чего,
+используя функцию \texttt{MPI\_Cart\_create}, определить для всех процессов
+декартову топологию в виде двумерной решётки --- матрицы размера
+$N\times K/N$ (порядок нумерации процессов оставить прежним).
+Используя функцию \texttt{MPI\_Cart\_coords}, вывести для каждого процесса
+его координаты в созданной топологии.
+
+\section{Описание алгоритма}
+
+После инициализации MPI каждый процесс узнаёт свой ранг и число $K$
+в коммуникаторе \texttt{MPI\_COMM\_WORLD}. В основной программе процесс с
+рангом 0 задаёт $N=2$.
+Все $K$ процессов вызывают \texttt{MPI\_Bcast} с корнем 0 и буфером для
+одного целого числа типа \texttt{MPI\_INT}. После возврата из своего
+вызова каждый процесс располагает одним и тем же значением $N$~[1].
+
+Каждый процесс вычисляет число столбцов $C=K/N$ и передаёт двумерные
+размеры $(N,C)$ в коллективный вызов \texttt{MPI\_Cart\_create}.
+Решётка выбрана непериодической по обеим осям, поскольку в условии нет
+циклических границ. Параметр переупорядочения равен нулю, поэтому ранг $r$
+в новом коммуникаторе совпадает с исходным. Число узлов решётки равно $K$,
+так что в новый коммуникатор входят все процессы~[1].
+
+Далее каждый процесс узнаёт свой ранг в новом коммуникаторе, передаёт его
+в \texttt{MPI\_Cart\_coords} и печатает ранг и две полученные координаты.
+Порядок строк в терминале может различаться между запусками. После вывода
+процессы освобождают декартов коммуникатор и завершают работу MPI.
+
+Для проверки результатов используется формула~\eqref{eq:coords}.
+MPI нумерует узлы построчно, начиная с нуля~[1].
+\begin{equation}
+\label{eq:coords}
+ (i,j)=\bigl(\lfloor r/C\rfloor,\ r\bmod C\bigr),\qquad 0\leq r<K,
+\end{equation}
+где $i$ --- номер строки, $j$ --- номер столбца, $C$ --- число столбцов.
+
+\section{Формальное описание с помощью сети Петри}
+
+Сеть Петри~[2] показывает локальные действия и коллективные зависимости.
+На рисунке~\ref{fig:petri} развёрнуты цепочки всех четырёх процессов для
+случая $K=4$. Для произвольного $K$ добавляются цепочки рангов с теми же
+переходами. Начальная маркировка содержит по одной фишке в $I_r$ для
+каждого $r$, остальные места пусты. $B_r$ и $C_r$ обозначают вход в рассылку
+и создание решётки, $J_r$ --- вход в завершение MPI после освобождения
+коммуникатора. Данные фишки записываются в скобках.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=2.85cm,y=0.77cm,>=Stealth,
+  place/.style={circle,draw,minimum size=7mm,inner sep=1pt},
+  trans/.style={rectangle,draw,fill=black!10,minimum width=10mm,inner sep=2pt},
+  font=\small
+]
+\node[place] (n) at (-0.92,-2) {$V$};
+\node[trans,fill=blue!12,minimum width=9.5cm] (join) at (1.5,-6.8) {$t_C$};
+\node[trans,fill=blue!12,minimum width=9.5cm] (finish) at (1.5,-12.65) {$t_F$};
+\foreach \r in {0,...,3} {
+  \node at (\r,0.75) {Ранг \r};
+  \node[place] (i\r) at (\r,0) {$I_{\r}$};
+  \node[trans] (a\r) at (\r,-1) {$a_{\r}$};
+  \node[place] (b\r) at (\r,-2) {$B_{\r}$};
+  \node[trans,fill=blue!12] (d\r) at (\r,-3) {$b_{\r}$};
+  \node[place] (l\r) at (\r,-4) {$L_{\r}$};
+  \node[trans] (c\r) at (\r,-5) {$c_{\r}$};
+  \node[place] (q\r) at (\r,-5.98) {$C_{\r}$};
+  \node[place] (h\r) at (\r,-7.8) {$H_{\r}$};
+  \node[trans] (o\r) at (\r,-8.8) {$o_{\r}$};
+  \node[place] (p\r) at (\r,-9.8) {$P_{\r}$};
+  \node[trans] (e\r) at (\r,-10.7) {$e_{\r}$};
+  \node[place] (j\r) at (\r,-11.65) {$J_{\r}$};
+  \node[place] (f\r) at (\r,-13.65) {$F_{\r}$};
+  \draw[->] (i\r) -- (a\r);
+  \draw[->] (a\r) -- (b\r);
+  \draw[->] (b\r) -- (d\r);
+  \draw[->] (d\r) -- (l\r);
+  \draw[->] (l\r) -- (c\r);
+  \draw[->] (c\r) -- (q\r);
+  \draw[->] (q\r) -- (q\r.south |- join.north);
+  \draw[->] (h\r.north |- join.south) -- (h\r);
+  \draw[->] (h\r) -- (o\r);
+  \draw[->] (o\r) -- (p\r);
+  \draw[->] (p\r) -- (e\r);
+  \draw[->] (e\r) -- (j\r);
+  \draw[->] (j\r) -- (j\r.south |- finish.north);
+  \draw[->] (f\r.north |- finish.south) -- (f\r);
+  \draw[->,blue!60!black] (n.south) -- (-0.92,-2.48-0.11*\r)
+      -| (d\r.north west);
+}
+\draw[->,blue!60!black] (a0.west) -- node[above] {$K$} (-0.92,-1) -- (n);
+\end{tikzpicture}
+\caption{Развёрнутая сеть Петри рассылки и создания решётки при $K=4$}
+\label{fig:petri}
+\end{figure}
+
+\Needspace{7\baselineskip}
+\subsection{Функционал переходов}
+
+Таблица~\ref{tab:transitions} описывает функционал переходов. Вес дуги
+$a_0\to V$ равен $K$. Синие дуги из $V$ передают по одной копии $N$ каждому
+рангу, включая корень. Остальные дуги имеют единичный вес.
+Маршрут рассылки и моменты выхода процессов из коллективных вызовов
+определяет библиотека MPI.
+
+\begin{table}[H]
+\caption{Функционал переходов сети Петри}
+\label{tab:transitions}
+\small
+\begin{tabularx}{\linewidth}{c|X}
+Переход & Изменение маркировки и действие \\
+\hline
+$a_0$ & Из $I_0$ создаёт $B_0$ и $K$ копий $N$ в $V$. Корень задаёт $N$
+и входит в \texttt{MPI\_Bcast}. \\
+$a_r$, $r>0$ & Переносит фишку из $I_r$ в $B_r$. Процесс входит в рассылку. \\
+$b_r$ & Забирает фишку из $B_r$ и копию $N$ из $V$,
+создаёт $L_r(N)$. Значение $N$ доступно процессу. \\
+$c_r$ & Преобразует $L_r(N)$ в $C_r(N,K/N)$. Процесс вычисляет размерность
+и входит в \texttt{MPI\_Cart\_create}. \\
+$t_C$ & Собирает все $K$ заявок $C_r$ с одинаковыми размерами,
+выдаёт в каждое $H_r$ фишку с локальным дескриптором нового коммуникатора. \\
+$o_r$ & Из $H_r$ создаёт $P_r(i,j)$. Процесс получает и печатает свои координаты. \\
+$e_r$ & Забирает $P_r(i,j)$, освобождает локальный дескриптор коммуникатора
+в \texttt{MPI\_Comm\_free} и создаёт $J_r$ при вызове \texttt{MPI\_Finalize}. \\
+$t_F$ & При наличии всех фишек $J_r$ заменяет их фишками $F_r$.
+Фиксирует завершение MPI всеми процессами.
+\end{tabularx}
+\end{table}
+
+После публикации $N$ процесс 1 может подготовить размеры, пока процесс 2
+ещё ожидает свою копию. Переход $t_C$ объединяет все заявки на создание
+решётки, после чего $o_r$ выполняются независимо. Когда все ранги входят
+в завершение, $t_F$ формирует конечную маркировку с одной фишкой в каждом $F_r$.
+
+\section{Примеры работы и проверка корректности}
+
+Таблица~\ref{tab:expected} содержит расчётные значения по
+формуле~\eqref{eq:coords}. В каждом запуске получено по одной строке
+для каждого ранга. Все результаты совпали с расчётом. Строки на скриншотах
+отсортированы по рангу командой терминала. Листинг основной программы
+приведён в приложении А.
+
+\begin{table}[H]
+\caption{Ожидаемые координаты для контрольных запусков}
+\label{tab:expected}
+\begin{tabularx}{\linewidth}{c|c|X}
+$K$ & $N$ & Координаты в порядке рангов \\
+\hline
+2 & 2 & $(0,0)$, $(1,0)$ \\
+4 & 2 & $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$ \\
+6 & 2 & $(0,0)$, $(0,1)$, $(0,2)$, $(1,0)$, $(1,1)$, $(1,2)$ \\
+6 & 3 & $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$, $(2,0)$, $(2,1)$
+\end{tabularx}
+\end{table}
+
+\runscreenshot{task4_k2_k4_n2}{показаны запуски основной программы для решёток
+$2\times 1$ и $2\times 2$}{Контрольные запуски на двух и четырёх процессах}
+\runscreenshot{task4_k6_n2}{приведён вывод для прямоугольной решётки
+$2\times 3$}{Координаты шести процессов при $N=2$}
+\runscreenshot{task4_k6_n3}{показаны координаты, выведенные измерительной
+программой после построения решётки $3\times 2$}{Координаты шести процессов
+при $N=3$}
+
+В двух прямоугольных решётках ранг 2 наглядно показывает переход на
+новую строку. При трёх столбцах он занимает последнюю клетку строки 0,
+то есть $(0,2)$. При двух столбцах он занимает первую клетку строки 1,
+то есть $(1,0)$. В обоих запусках ранги остались прежними.
+
+\section{Экспериментальное исследование}
+
+\subsection{Методика измерения}
+
+Один экземпляр задачи передаёт одно целое число и строит решётку на $K$
+узлов. Размер измерительной задачи задаётся числом полных построений $L$.
+При фиксированном $K$ изменение $N$ меняет форму решётки. В каждое
+построение входят \texttt{MPI\_Bcast}, вычисление размеров,
+\texttt{MPI\_Cart\_create}, запрос ранга и координат, освобождение
+коммуникатора. Стартовый барьер, подготовка данных и буферов, проверка
+координат, печать и сбор длительностей находятся за пределами замера.
+Листинг измерительной программы приведён в приложении Б.
+
+Длительность серии каждый процесс определяет своим таймером
+\texttt{MPI\_Wtime}. Корень получает максимум этих длительностей через
+\texttt{MPI\_Reduce} с операцией \texttt{MPI\_MAX}~[1]. Так получается время
+опыта по формуле~\eqref{eq:local-time}.
+\begin{equation}
+\label{eq:local-time}
+ T_j(K,N,L)=\max_{0\le r < K}\bigl(t^{\mathrm{end}}_{r,j}
+                                      -t^{\mathrm{start}}_{r,j}\bigr),
+\end{equation}
+где $j$ --- номер запуска. Итоговое время $T_{\mathrm{MPI}}$ --- медиана
+пяти измерительных запусков после одного отдельного прогревочного запуска.
+Минимум и максимум характеризуют наблюдаемый разброс. Скрипт
+\texttt{run\_benchmark.py} сохраняет отдельные отсчёты и сводку в CSV.
+
+В основной серии использованы $N=2$, $K=2,4,8,16$ и $L=1,100,1000$.
+Точка $K=1$ недопустима по условию $N>1$ и $N\mid K$, а $K=32$ в серии
+не измерялось. Запуски выполнены с \texttt{--use-hwthread-cpus} и
+\texttt{--oversubscribe}. При $K=16$ доступных слотов не хватило, поэтому
+эта точка получена в режиме переподписки. В дополнительной серии
+$K=16$, $L=1000$, $N=2,4,8,16$.
+
+\runscreenshot{task4_benchmark_main}{показан вывод сводки для основной
+серии}{Замеры при разных числах процессов и построений}
+\runscreenshot{task4_benchmark_shapes}{показан вывод дополнительной серии
+при фиксированных $K$ и $L$}{Замеры для разных форм решётки}
+
+\subsection{Результаты измерения времени}
+
+В таблице~\ref{tab:timings} представлены медианы и крайние значения
+времени всей MPI-серии. Последний столбец содержит медиану времени
+последовательной серии из тех же $L$ задач.
+
+\begin{table}[H]
+\caption{Время серии построений при $N=2$, мкс}
+\label{tab:timings}
+\centering
+\small
+\pgfplotstabletypeset[col sep=comma,
+  columns={processes,constructions,mpi_min_us,mpi_median_us,mpi_max_us,seq_median_us},
+  columns/processes/.style={column name={$K$},column type=r,string type},
+  columns/constructions/.style={column name={$L$},column type=r,string type},
+  columns/mpi_min_us/.style={column name={MPI, мин.},column type=r,task4 decimals=3},
+  columns/mpi_median_us/.style={column name={MPI, медиана},column type=r,task4 decimals=3},
+  columns/mpi_max_us/.style={column name={MPI, макс.},column type=r,task4 decimals=3},
+  columns/seq_median_us/.style={column name={Посл., медиана},column type=r,task4 decimals=6},
+  every head row/.style={after row=\hline}
+]{\MainResults}
+\end{table}
+
+На рисунке~\ref{fig:time-k} показано время при изменении $K$. Отрезки
+отмечают минимум и максимум по пяти запускам. На рисунке~\ref{fig:time-l}
+показана зависимость от числа построений $L$.
+
+\begin{figure}[H]
+\centering
+\PlotByProcesses{mpi_median_us}{$T_{\mathrm{MPI}}$, мкс}
+ {error bars/.cd,y dir=both,y explicit}
+ {y error plus expr={\thisrow{mpi_max_us}-\thisrow{mpi_median_us}},
+  y error minus expr={\thisrow{mpi_median_us}-\thisrow{mpi_min_us}}}
+\caption{Время MPI-серии в зависимости от числа процессов}
+\label{fig:time-k}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\PlotByVolume{mpi_median_us}{$T_{\mathrm{MPI}}$, мкс}
+\caption{Время MPI-серии в зависимости от числа построений}
+\label{fig:time-l}
+\end{figure}
+
+При $L=1$ медиана сначала снижается со 122,172 до 67,689~мкс при переходе
+от $K=2$ к $K=4$, затем возрастает до 390,502~мкс при $K=8$. Диапазоны
+для двух и четырёх процессов перекрываются. Снижение медианы
+на первом участке поэтому нельзя считать устойчивым выигрышем.
+При $L=1000$ наиболее резкий рост наблюдается от $K=2$ к $K=4$:
+с 7,846 до 31,741~мс, в 4,05 раза. Дальнейший рост умереннее:
+примерно в 1,46 раза от $K=4$ к $K=8$ и в 1,63 раза от $K=8$ к $K=16$.
+Для $K=4$, $L=1000$ отдельные замеры дали 11,280–33,006~мс,
+поэтому оценки наклона в этой области чувствительны к разбросу.
+
+С ростом $L$ полное время увеличивается при каждом $K$.
+При переходе от 100 к 1000 построениям медиана растёт в 4,77–9,37 раза.
+При этом среднее время на построение в этой серии, $T_{\mathrm{MPI}}/L$,
+снижается. Например, при $K=8$ оно меняется с 68,021 до 46,457~мкс.
+Это согласуется с уменьшением доли начальных затрат в длинной серии.
+Отдельные фазы программы не измерялись, поэтому по этим данным нельзя
+выделить их вклад или объяснить рост времени при $K=16$ одним фактором.
+
+\subsection{Ускорение, замедление и эффективность}
+
+Последовательная база вычисляет тот же набор координат по
+формуле~\eqref{eq:coords} для всех $K$ рангов в каждой из $L$ задач.
+Она выполняется отдельным запуском на одном процессе. Для коротких
+измерений программа повторяет вычисления, пока не наберётся минимум
+262\,144 пары координат, и делит время на число серий. Вычисленные
+значения сохраняются и проверяются после замера. MPI-вариант дополнительно
+создаёт коммуникатор. Отношение времён показывает цену MPI-решения для
+получения того же набора координат. При изменении $K$ меняется и размер
+выходных данных.
+
+Ускорение, замедление и эффективность вычисляются по медианам по
+формуле~\eqref{eq:speedup}.
+\begin{equation}
+\label{eq:speedup}
+ S=\frac{T_{\mathrm{seq}}}{T_{\mathrm{MPI}}},\qquad
+ D=\frac{T_{\mathrm{MPI}}}{T_{\mathrm{seq}}}=\frac{1}{S},\qquad
+ E=\frac{S}{K},
+\end{equation}
+где $T_{\mathrm{seq}}$ --- медиана последовательной серии, $S$ ---
+коэффициент ускорения, $D$ --- коэффициент замедления, $E$ --- эффективность.
+
+На рисунках~\ref{fig:slow-k} и~\ref{fig:slow-l} показан коэффициент $D$.
+Соответствующее ускорение равно $1/D$. Эффективность по $K$ и $L$
+представлена на рисунках~\ref{fig:eff-k} и~\ref{fig:eff-l}.
+
+\begin{figure}[H]
+\centering
+\PlotByProcesses{slowdown}{$D$}{}{}
+\caption{Коэффициент замедления в зависимости от числа процессов}
+\label{fig:slow-k}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\PlotByVolume{slowdown}{$D$}
+\caption{Коэффициент замедления в зависимости от числа построений}
+\label{fig:slow-l}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\PlotByProcesses{efficiency}{$E$}{}{}
+\caption{Эффективность в зависимости от числа процессов}
+\label{fig:eff-k}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\PlotByVolume{efficiency}{$E$}
+\caption{Эффективность в зависимости от числа построений}
+\label{fig:eff-l}
+\end{figure}
+
+В основной серии коэффициент замедления составляет от 976 до 14\,518.
+Минимальное замедление получено при $K=2$, $L=1000$. В этой точке
+$S\approx0{,}00102$, $E\approx0{,}000512$ (около 0,051\,\%).
+При увеличении $L$ замедление снижается для каждого $K$. Наибольший спад
+идёт между $L=1$ и $L=100$. Например, при $K=2$ коэффициент падает
+с 14\,518 до 1530, а затем до 976. Строить коммуникатор, рассылать $N$
+и согласовывать коллективные вызовы существенно дороже, чем вычислить
+две целочисленные координаты. Увеличение длины серии уменьшает средние
+затраты на один результат, но ускорения относительно базы не даёт.
+
+При $L=1000$ зависимость от $K$ имеет максимум около $K=4$: $D$ растёт
+с 976 до 1999 и далее снижается до 1418 и 1140. Абсолютное время MPI при
+этом продолжает расти. На участке от $K=4$ до $K=16$ время последовательной
+базы растёт быстрее, поэтому $D$ снижается. Эффективность
+при $L=1000$ падает с ростом $K$, поскольку включает дополнительное
+деление на число процессов.
+
+\Needspace{7\baselineskip}
+\subsection{Сравнение форм решётки}
+
+В таблице~\ref{tab:shapes} приведена отдельная серия при $K=16$ и $L=1000$.
+При $N=2,4,8,16$ размеры решётки соответственно равны $2\times8$,
+$4\times4$, $8\times2$ и $16\times1$.
+
+\begin{table}[H]
+\caption{Время серии при разных формах решётки, мкс}
+\label{tab:shapes}
+\centering
+\small
+\pgfplotstabletypeset[col sep=comma,
+  columns={rows,mpi_min_us,mpi_median_us,mpi_max_us,seq_median_us},
+  columns/rows/.style={column name={$N$},column type=r},
+  columns/mpi_min_us/.style={column name={MPI, мин.},column type=r,task4 decimals=3},
+  columns/mpi_median_us/.style={column name={MPI, медиана},column type=r,task4 decimals=3},
+  columns/mpi_max_us/.style={column name={MPI, макс.},column type=r,task4 decimals=3},
+  columns/seq_median_us/.style={column name={Посл., медиана},column type=r,task4 decimals=6},
+  every head row/.style={after row=\hline}
+]{\ShapeResults}
+\end{table}
+
+Наименьшая медиана получена при $8\times2$: 52,830~мс, примерно на
+24\,\% меньше, чем при $2\times8$. Диапазоны всех четырёх форм перекрываются,
+а при $2\times8$ один запуск достиг 238,145~мс. В основной серии медиана
+для той же формы составила 75,686~мс против 69,571~мс в дополнительной.
+По пяти замерам на форму устойчивое преимущество не установлено.
+
+\section{Выводы}
+
+Построена двумерная декартова решётка MPI с сохранением исходных рангов.
+На двух, четырёх и шести процессах координаты совпали с построчным
+перечислением. Развёрнутая сеть Петри описывает, какие данные каждый
+ранг получает от корня, какие фишки нужны для создания решётки
+и где процессы завершают локальные действия.
+
+Основная серия включает 12 конфигураций. При 1000 построениях самый
+резкий рост медианного времени наблюдался при переходе от двух
+к четырём процессам. При одном построении диапазоны коротких замеров
+перекрываются, поэтому отдельные провалы медианы требуют осторожной
+интерпретации. При 16 процессах применялась переподписка, которая
+влияет на времена коллективных операций.
+
+Ускорения относительно последовательного вычисления тех же координат
+не обнаружено. При 1000 построениях основная серия замедляется
+в 976–1999 раз. Рост $L$ уменьшает замедление, но служебные операции
+MPI остаются значительно дороже локального расчёта. При фиксированных
+16 процессах форма $8\times2$ показала минимальную медиану, однако
+перекрытие диапазонов оставляет преимущество этой формы неподтверждённым.
+
+\section{Список использованных источников}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.25cm]
+\item MPI Forum. MPI: A Message-Passing Interface Standard. Version 4.1.
+2023. Разделы 7.4, 7.9.1, 9.2, 9.4 и 9.5.1, разделы о запросах топологии и таймерах.
+\url{https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report.pdf}.
+\item Мараховский В.~Б., Розенблюм Л.~Я., Яковлев А.~В.
+Моделирование параллельных процессов. Сети Петри.
+СПб.: Профессиональная литература, 2014.
+\end{enumerate}
+
+\clearpage
+\section*{ПРИЛОЖЕНИЕ А\\Листинг программы}
+
+\VerbatimInput[fontsize=\normalsize,breaklines=true,breakanywhere=true]{src/task4.c}
+
+\clearpage
+\section*{ПРИЛОЖЕНИЕ Б\\Листинг измерительной программы}
+
+\VerbatimInput[fontsize=\normalsize,breaklines=true,breakanywhere=true]{src/task4_benchmark.c}
+
+\end{document}
