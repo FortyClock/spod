@@ -1,5 +1,7 @@
 # Практические работы по системам параллельной обработки сигналов
 
+[Контекст для защиты и исправленные отчёты ПР №1–5](CONTEXT.md).
+
 ## Практическая работа № 1
 
 Условия находятся в `templates/1 Практическая работа 1.docx.md`, общие требования
@@ -458,6 +460,19 @@ cd pr5/reports
 latexmk -xelatex report.tex
 ```
 
-Отчёт собран как `pr5/reports/report.pdf`. Графики считывают
+Исправленный отчёт собран как `pr5/reports/report-corrected.pdf`. Графики считывают
 `pr5/results/matrix_fox_summary.csv`. Таблицы сформированы по той же
 сводке для сохранённой серии замеров.
+
+В отчёте ПР №5 параметры модели измерены отдельной серией. Первичные
+данные лежат в `pr5/results/calibration/`. Для повторения калибровки:
+
+```bash
+mkdir -p build/pr5-release pr5/results/calibration-repeat
+mpicc -O3 -std=c11 pr5/src/fox_latency.c -o build/pr5-release/fox_latency
+mpirun --use-hwthread-cpus --bind-to hwthread -np 2 ./build/pr5-release/fox_latency \
+  > pr5/results/calibration-repeat/ping_pong.csv
+python3 pr5/scripts/run_benchmark.py --slots "$(nproc)" --processes 1 \
+  --sizes 5 25 50 100 250 500 1000 --repetitions 7 \
+  --output-dir pr5/results/calibration-repeat
+```

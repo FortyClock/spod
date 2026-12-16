@@ -443,9 +443,10 @@ GCC 13.3.0. Конфигурация CMake — Release, параметры оп�
  width=0.94\linewidth,height=7cm,
  xlabel={Число процессов $K$},ylabel={$D_2(K)$},
  xmode=log,log basis x=2,xtick={2,4,8,16},xticklabels={2,4,8,16},
- xmin=2,xmax=16,grid=major
+ xmin=1.8,xmax=17.5,grid=major
 ]
-\addplot+[blue,mark=*] table[col sep=comma,restrict x to domain=2:16,
+\addplot+[blue,mark=*,restrict expr to domain={\thisrow{processes}}{2:16},
+ unbounded coords=discard,filter discard warning=false] table[col sep=comma,
  x=processes,y expr={\thisrow{median_us}/0.223866}]
  {../results/reduce_sum_benchmark_summary.csv};
 \end{axis}
