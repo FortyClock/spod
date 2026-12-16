@@ -23,7 +23,7 @@ int main(int argc, char **argv)
 
             int received_rank;
             MPI_Status status;
-
+            
             MPI_Recv(
                 &received_rank,
                 1,
