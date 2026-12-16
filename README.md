@@ -424,3 +424,40 @@ python3 pr4/scripts/run_benchmark.py --processes 16 --rows 2 4 8 16 \
 ```bash
 latexmk -xelatex report.tex
 ```
+
+## Практическая работа № 5
+
+Вариант 4 — блочный алгоритм Фокса. Цель CMake `matrix_fox` поддерживает
+режимы `seq` (один процесс) и `fox` (квадратное число процессов).
+Из стандартного ввода программа читает порядок матриц, строки `A`, затем
+строки `B`. В стандартный вывод записываются строки произведения `C`.
+Размер, не кратный стороне процессной решётки, дополняется нулями.
+Путь к входному файлу также можно передать аргументом после режима.
+
+```bash
+cmake -S . -B build/pr5-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pr5-release --target matrix_fox
+mpirun -np 1 ./build/pr5-release/matrix_fox seq < pr5/examples/matrices_3x3.txt
+mpirun -np 4 ./build/pr5-release/matrix_fox fox pr5/examples/matrices_3x3.txt
+```
+
+Контрольный результат в обоих режимах:
+
+```text
+-4 7 6
+5 9 2
+14 -2 -6
+```
+
+Первичные замеры и сводка для отчёта сохранены в `pr5/results`.
+Прогон на другом наборе слотов можно записать в отдельную папку.
+
+```bash
+python3 pr5/scripts/run_benchmark.py --slots "$(nproc)" --output-dir pr5/results/repeat
+cd pr5/reports
+latexmk -xelatex report.tex
+```
+
+Отчёт собран как `pr5/reports/report.pdf`. Графики считывают
+`pr5/results/matrix_fox_summary.csv`. Таблицы сформированы по той же
+сводке для сохранённой серии замеров.

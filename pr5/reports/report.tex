@@ -1,0 +1,608 @@
+% !TeX program = xelatex
+% Сборка: xelatex report.tex
+% Персональные данные для титульного листа изменяются в этом блоке.
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage{graphicx}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+    {
+        \setmainfont{Times New Roman}
+        \setsansfont{Times New Roman}
+        \setmonofont{Times New Roman}
+        \newfontfamily\cyrillicfont{Times New Roman}
+        \newfontfamily\cyrillicfontsf{Times New Roman}
+        \newfontfamily\cyrillicfonttt{Times New Roman}
+    }
+    {
+        \setmainfont{Liberation Serif}
+        \setsansfont{Liberation Serif}
+        \setmonofont{Liberation Serif}
+        \newfontfamily\cyrillicfont{Liberation Serif}
+        \newfontfamily\cyrillicfontsf{Liberation Serif}
+        \newfontfamily\cyrillicfonttt{Liberation Serif}
+        \PackageWarningNoLine{report}{Times New Roman is not installed;
+        using Liberation Serif temporarily}
+    }
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\usepackage[left=30mm,right=15mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+
+\newcommand{\Ministry}{МИНОБРНАУКИ РОССИИ}
+\newcommand{\University}{Санкт-Петербургский государственный\\
+электротехнический университет\\
+«ЛЭТИ» им. В.И. Ульянова (Ленина)}
+\newcommand{\Department}{МОЭВМ}
+\newcommand{\StudentName}{Пархоменко М.~С.}
+\newcommand{\StudentGroup}{2304}
+\newcommand{\TeacherName}{Татаринов Ю.~С.}
+\newcommand{\City}{Санкт-Петербург}
+
+\setstretch{1.5}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\normalfont\bfseries\centering}{\thesection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.5em}{1em}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection.}{0.5em}{}
+\setlist{nosep,leftmargin=1.25cm}
+\captionsetup{
+    font=normalsize,
+    labelsep=endash,
+    skip=6pt
+}
+\captionsetup[figure]{
+    name=Рисунок,
+    justification=centering,
+    singlelinecheck=false
+}
+\captionsetup[table]{
+    name=Таблица,
+    position=top,
+    justification=raggedright,
+    singlelinecheck=false
+}
+\newcommand{\sectionbreak}{\clearpage}
+\newcommand{\Results}{../results/matrix_fox_summary.csv}
+\pgfplotscreateplotcyclelist{series marks}{%
+  black,mark=diamond*,dotted\\%
+  blue!75!black,mark=*\\%
+  red!75!black,mark=square*,dashed\\%
+  teal!70!black,mark=triangle*,dashdotted\\%
+  violet!80!black,mark=pentagon*,densely dashed\\%
+  orange!85!black,mark=triangle,densely dotted\\%
+  brown!80!black,mark=diamond,loosely dashed\\%
+}
+\pgfplotsset{
+  fox axes/.style={
+    width=0.93\linewidth,height=6.9cm,grid=major,log basis x=10,
+    cycle list name=series marks,filter discard warning=false,
+    tick label style={font=\small},
+    legend style={at={(0.5,-0.36)},anchor=north,legend columns=-1,font=\small,draw=none}
+  }
+}
+\newcommand{\BySize}[2]{%
+  \begin{tikzpicture}
+  \begin{loglogaxis}[fox axes,xlabel={Порядок матрицы $m$},ylabel={#2},
+      xtick={10,50,100,200,500,1000,2000},xticklabels={10,50,100,200,500,1000,2000}]
+  \pgfplotsinvokeforeach{1,4,9,16}{%
+    \addplot+[restrict expr to domain={\thisrow{p}}{##1:##1},unbounded coords=discard]
+      table[col sep=comma,x=m,y=#1] {\Results};
+    \addlegendentry{$p=##1$}
+  }
+  \end{loglogaxis}
+  \end{tikzpicture}%
+}
+\newcommand{\ByProcess}[2]{%
+  \begin{tikzpicture}
+  \begin{semilogyaxis}[fox axes,xlabel={Число процессов $p$},ylabel={#2},
+      xtick={1,4,9,16},legend columns=3]
+  \pgfplotsinvokeforeach{10,50,100,200,500,1000,2000}{%
+    \addplot+[restrict expr to domain={\thisrow{m}}{##1:##1},unbounded coords=discard]
+      table[col sep=comma,x=p,y=#1] {\Results};
+    \addlegendentry{$m=##1$}
+  }
+  \end{semilogyaxis}
+  \end{tikzpicture}%
+}
+\newcommand{\PlotFigure}[3]{%
+  \begin{figure}[H]\centering
+  #1
+  \caption{#2}\label{#3}
+  \end{figure}%
+}
+\begin{document}
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{center}
+        \Ministry
+
+        \University
+
+        Кафедра \Department
+    \end{center}
+
+    \vspace{2cm}
+
+    \begin{center}
+        \textbf{ОТЧЕТ}
+
+        по практической работе №~5
+
+        по дисциплине «Системы параллельной обработки данных»
+
+        \vspace{0.5cm}
+        Тема: «Умножение матриц. Блочный алгоритм Фокса»
+    \end{center}
+
+    \vspace{2cm}
+
+    \begin{flushright}
+        \begin{minipage}{0.8\textwidth}
+            \begin{tabularx}{\linewidth}{@{}p{4.8cm}
+                >{\centering\arraybackslash}p{2.8cm} X@{}}
+                Студент гр. \StudentGroup
+                & \rule{2.5cm}{0.4pt} & \StudentName\\
+                & подпись & \\[0.8cm]
+                Преподаватель
+                & \rule{2.5cm}{0.4pt} & \TeacherName\\
+                & подпись &
+            \end{tabularx}
+        \end{minipage}
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        \City\\
+        2026
+    \end{center}
+\end{titlepage}
+
+\setcounter{page}{2}
+
+\section{Цель работы}
+
+Реализовать умножение квадратных матриц на одном процессе и на группе
+MPI-процессов методом Фокса. Исследовать влияние размера матриц и числа
+процессов на время, ускорение и эффективность.
+
+\section{Формулировка задания}
+
+\textbf{Вариант 4. Блочный алгоритм Фокса.}
+
+Вычислить произведение $C=AB$ двух целочисленных квадратных матриц порядка
+$m$. Реализовать последовательную программу на одном процессе и
+параллельное решение с виртуальной топологией. Вводить матрицы $A$, $B$
+и выводить результат $C$ по строкам. Исследовать распределение данных,
+время выполнения, ускорение и соответствие теоретической оценке.
+
+\section{Алгоритмы и распределение данных}
+
+\subsection{Последовательное умножение}
+
+Процесс 0 читает из стандартного ввода или указанного файла порядок $m$,
+затем $m$ строк матрицы $A$ и $m$ строк матрицы $B$.
+Строки результата содержат значения из формулы~\eqref{eq:product}.
+\begin{equation}
+\label{eq:product}
+ c_{ij}=\sum_{k=0}^{m-1}a_{ik}b_{kj},\qquad 0\le i,j<m.
+\end{equation}
+Матрица $C$ обнуляется до умножения. Одно и то же локальное ядро
+используется для целой матрицы в последовательном режиме и для пар блоков
+в MPI-режиме. Оно обходит небольшие плитки по 48 элементов вдоль каждой
+оси, внутри плитки обновляет соседние элементы строки $C$ по порядку
+индексов $i,k,j$. Элементы и суммы хранятся как знаковые 64-битные целые.
+Для введённых данных программа проверяет достаточное условие
+$m\max|A|\max|B|\le 2^{63}-1$.
+
+\subsection{Разбиение и виртуальная топология}
+
+Алгоритм Фокса использует $p=q^2$ процессов и квадратные блоки~[1].
+Размер блока и дополненный порядок определяются формулой~\eqref{eq:block}.
+\begin{equation}
+\label{eq:block}
+ q=\sqrt p,\qquad b=\lceil m/q\rceil,\qquad n=qb.
+\end{equation}
+Корень дополняет края матриц нулями до $n\times n$. Верхний левый квадрат
+результата размера $m\times m$ равен произведению исходных матриц.
+Процесс $(i,j)$ получает блоки $A_{ij}$ и $B_{ij}$, хранит накопитель
+$C_{ij}$ и временный блок для рассылки. Локальной памяти для данных
+требуется $4b^2$ элементов. Корень дополнительно хранит три матрицы
+для ввода, раздачи и сбора результата.
+
+\texttt{MPI\_Cart\_create} образует решётку $q\times q$ с периодичностью
+по первой координате (номер строки) и сохраняет ранги.
+\texttt{MPI\_Cart\_sub} создаёт по одному коммуникатору на строку
+решётки. Выбор обусловлен двумя информационными связями алгоритма:
+общим для строки блоком $A$ и передачей блока $B$ вверх по своему
+столбцу. Периодическое замыкание возвращает блок из верхней строки
+в нижнюю. API топологии и коммуникаций используется по стандарту MPI~[2].
+
+\subsection{Работа процессов на каждом шаге}
+
+Для распределения блоков $A$ и $B$ корень выполняет два вызова
+\texttt{MPI\_Scatterv}. Производный тип описывает строки блока
+в исходной матрице, поэтому корень передаёт блоки из своих матриц
+с помощью смещений. Локально каждый блок хранится непрерывно.
+В начале шага $s$ выполняется инвариант~\eqref{eq:stage}.
+\begin{equation}
+\label{eq:stage}
+ k=(i+s)\bmod q,\qquad
+ B^{(s)}_{ij}=B_{kj},\qquad
+ C_{ij}\gets C_{ij}+A_{ik}B_{kj}.
+\end{equation}
+Процесс $(i,k)$ рассылает $A_{ik}$ по строке через \texttt{MPI\_Bcast}.
+После локального умножения, если остались шаги, каждый процесс передаёт
+свой текущий $B$ соседу сверху и одновременно принимает новый снизу
+через \texttt{MPI\_Sendrecv\_replace}. Соседи определяются один раз
+\texttt{MPI\_Cart\_shift}. Циклический сдвиг заменяет $k$ на $k+1$
+по модулю $q$. За $q$ шагов ранг $(i,j)$ накапливает все слагаемые
+блочного произведения. \texttt{MPI\_Gatherv} собирает $C$ на корне, после
+чего печатаются только исходные $m$ строк по $m$ элементов.
+Листинг программы приведён в приложении А.
+
+\section{Формальное описание с помощью сети Петри}
+
+Параметризованная цветная сеть Петри~[3] использует фишки с номером
+шага и данными блока. В начальной маркировке место $R$ содержит
+$A$ и $B$ на корне, а места $I_{ij}$ содержат по фишке готовности процесса.
+Раздача $d$ создаёт $P_{ij}^{0}$ с исходными блоками и нулём в $C_{ij}$.
+Связи раздачи и сбора для четырёх рангов показаны
+на рисунке~\ref{fig:root-net}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=2.7cm,y=.73cm,>=Stealth,font=\small,
+  p/.style={circle,draw,minimum size=8mm,inner sep=1pt},
+  t/.style={rectangle,draw,fill=blue!15,minimum width=9.5cm,inner sep=2pt}
+]
+  \node[t] (d) at (1.5,-1) {$d$};
+  \node[t] (g) at (1.5,-4.8) {$g$};
+  \node[p] (r) at (-.73,0) {$R$};
+  \node[p] (f) at (1.5,-6.1) {$F$};
+  \foreach \r/\x in {00/0,01/1,10/2,11/3} {
+    \node[p] (i\r) at (\x,0) {$I_{\r}$};
+    \node[p] (p\r) at (\x,-2) {$P_{\r}^{0}$};
+    \node[p] (w\r) at (\x,-3.8) {$W_{\r}^{q-1}$};
+    \draw[->] (i\r) -- (i\r.south |- d.north);
+    \draw[->] (p\r.north |- d.south) -- (p\r);
+    \draw[->] (w\r) -- (w\r.south |- g.north);
+  }
+  \draw[->] (r.south) -- ++(0,-.8) -- (d.west);
+  \draw[->] (g) -- (f);
+\end{tikzpicture}
+\caption{Начальная раздача блоков и итоговый сбор на корне}
+\label{fig:root-net}
+\end{figure}
+
+Для шага $s$ обозначения $P_{ij}$, $Q_{ij}$, $W_{ij}$ на
+рисунках~\ref{fig:row-net} и~\ref{fig:shift-net} имеют один и тот же индекс $s$.
+$W_{ij}$ на первом рисунке является входным местом второго рисунка.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=3.45cm,y=.75cm,>=Stealth,font=\small,
+  p/.style={circle,draw,minimum size=8mm,inner sep=1pt},
+  t/.style={rectangle,draw,fill=black!9,minimum width=11mm,inner sep=2pt},
+  b/.style={t,fill=blue!15,minimum width=4.3cm}
+]
+\node[b] (b0) at (0.5,-1) {$\beta_0$};
+\node[b] (b1) at (2.5,-1) {$\beta_1$};
+\foreach \r/\x/\i/\j in {00/0/0/0,01/1/0/1,10/2/1/0,11/3/1/1} {
+  \node at (\x,0.82) {Процесс $(\i,\j)$};
+  \node[p] (p\r) at (\x,0) {$P_{\r}$};
+  \node[p] (q\r) at (\x,-2) {$Q_{\r}$};
+  \node[t] (m\r) at (\x,-3) {$\mu_{\r}$};
+  \node[p] (w\r) at (\x,-4) {$W_{\r}$};
+  \draw[->] (p\r) -- (p\r.south |- b\i.north);
+  \draw[->] (q\r.north |- b\i.south) -- (q\r);
+  \draw[->] (q\r) -- (m\r);
+  \draw[->] (m\r) -- (w\r);
+}
+\end{tikzpicture}
+\caption{Независимые рассылки по строкам и локальные произведения блоков}
+\label{fig:row-net}
+\end{figure}
+
+На шаге $s=0$ фишку с рассылаемым блоком $A_{00}$ предоставляет процесс
+$(0,0)$, а блок $A_{11}$ предоставляет $(1,1)$. Для $\beta_0$ нужны места
+$P_{00}$ и $P_{01}$. Для $\beta_1$ нужны $P_{10}$ и $P_{11}$.
+Обе рассылки могут завершаться независимо. Локальный переход $\mu_{ij}$
+разрешён, когда получен блок $A_{ik}$, а текущий блок $B_{kj}$ и накопитель
+находятся у процесса.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=3.45cm,y=.82cm,>=Stealth,font=\small,
+  p/.style={circle,draw,minimum size=8mm,inner sep=1pt},
+  t/.style={rectangle,draw,fill=teal!18,minimum width=4.3cm,inner sep=2pt}
+]
+\node[t] (s0) at (0.5,-1.2) {$\sigma_0$};
+\node[t] (s1) at (2.5,-1.2) {$\sigma_1$};
+\foreach \r/\x/\j/\i in {00/0/0/0,10/1/0/1,01/2/1/0,11/3/1/1} {
+  \node at (\x,.7) {Процесс $(\i,\j)$};
+  \node[p] (w\r) at (\x,0) {$W_{\r}$};
+  \node[p] (p\r) at (\x,-2.4) {$P_{\r}^{s+1}$};
+  \draw[->] (w\r) -- (w\r.south |- s\j.north);
+  \draw[->] (p\r.north |- s\j.south) -- (p\r);
+}
+\node at (0.5,-3.15) {Обмен $B_{00}^{(s)}\leftrightarrow B_{10}^{(s)}$};
+\node at (2.5,-3.15) {Обмен $B_{01}^{(s)}\leftrightarrow B_{11}^{(s)}$};
+\end{tikzpicture}
+\caption{Вертикальный обмен для шага $s<q-1$ в решётке $2\times2$}
+\label{fig:shift-net}
+\end{figure}
+
+В решётке $2\times2$ процесс $(0,0)$ получает следующий $B$ от $(1,0)$,
+а $(0,1)$ от $(1,1)$. Для произвольного $q$ каждый столбец образует
+направленное кольцо. Переход столбца показывает результат завершённого
+обмена. В коде каждый ранг ждёт соответствующие операции соседей,
+поэтому модель не вводит вызов общего барьера между шагами.
+
+Функционал переходов приведён в таблице~\ref{tab:transitions}.
+После последнего шага $W_{ij}$ поступают в сборку. Конечная маркировка
+содержит одну фишку $F$ с собранным результатом. В последовательном
+режиме одна фишка последовательно проходит ввод $A,B$, локальное
+умножение и печать $C$.
+
+\begin{table}[H]
+\caption{Функционал переходов сети Петри}
+\label{tab:transitions}
+\small
+\begin{tabularx}{\linewidth}{c|X}
+Переход & Условие и результат \\ \hline
+$d$ & Берёт $R(A,B)$ и все $I_{ij}$. Две операции раздачи формируют $P_{ij}^0(A_{ij},B_{ij},0)$. \\
+$\beta_i$ & Берёт все $P_{ij}^s$ строки $i$. Образует $Q_{ij}$ с копией $A_{ik}$ и локальными данными для каждого $j$, где $k=(i+s)\bmod q$. \\
+$\mu_{ij}$ & Берёт $Q_{ij}$ и образует $W_{ij}^s$ с обновлённым $C_{ij}$ по формуле~\eqref{eq:stage}. \\
+$\sigma_j$ & При $s<q-1$ берёт $W_{ij}^s$ столбца $j$ и образует $P_{ij}^{s+1}$. В новый вход процесса $(i,j)$ поступает блок $B$ из строки $(i+1)\bmod q$. Блоки $A$ и $C$ остаются локальными. \\
+$g$ & Берёт все $W_{ij}^{q-1}$, собирает $C$ на корне и создаёт $F$. Выводятся элементы исходного размера $m\times m$. \\
+\end{tabularx}
+\end{table}
+
+\section{Теоретическая оценка времени}
+
+Для последовательной программы трудоёмкость равна $\Theta(m^3)$.
+В Фоксе каждый процесс выполняет $q$ блочных умножений трудоёмкостью
+$b^3$ умножений с накоплением каждое. При стоимости одной такой
+операции $\gamma$ расчётное время локальной работы равно
+формуле~\eqref{eq:ideal}.
+\begin{equation}
+\label{eq:ideal}
+ T_{\mathrm{comp}}=\gamma qb^3=\gamma n^3/p.
+\end{equation}
+
+Объём одного сообщения равен $w=8b^2$ байт. Пусть $\alpha$ обозначает
+задержку сообщения, а $\beta$ --- время передачи одного байта.
+При модели рассылки по двоичному дереву и одновременной передаче
+и приёме блока $B$ модель ядра имеет вид~\eqref{eq:kernel}.
+\begin{equation}
+\label{eq:kernel}
+ T_{\mathrm{core}}\approx
+ T_{\mathrm{comp}}+
+ q\lceil\log_2 q\rceil(\alpha+\beta w)
+ +(q-1)(\alpha+\beta w).
+\end{equation}
+К ядру добавляются две раздачи и сбор. При прямой передаче блоков между
+корнем и каждым получателем их суммарная стоимость имеет порядок
+$O(p\alpha+\beta n^2)$, включая обработку данных на корне. Модель описывает
+состав затрат. Реализация MPI может выбирать другой алгоритм коллективных
+вызовов, а доступ к памяти и переподписка меняют время вычислений и связи.
+
+Численное сравнение выполнено для $p=4$, минимальной непустой
+квадратной решётки с несколькими процессами. Для каждой размерности
+$\gamma$ определяется как $T_1/m^3$. Формула~\eqref{eq:model-cal}
+учитывает дополнение и даёт расчётный ориентир без затрат обмена.
+\begin{equation}
+\label{eq:model-cal}
+ T_{\mathrm{ideal}}(m,p)=\frac{T_1(m)}{p}\left(\frac{n}{m}\right)^3.
+\end{equation}
+Параметры $\alpha$ и $\beta$ отдельно не измерялись. На отличие от
+оценки влияют обмены MPI и скорость умножения блоков другой длины.
+
+\section{Проверка работы программы}
+
+На рисунке~\ref{fig:example} приведён снимок контрольного консольного
+протокола для матриц порядка 3, содержащих нули и отрицательные числа.
+Оба режима дали три одинаковые строки, проверенные независимым
+вычислением формулы~\eqref{eq:product}. Для Фокса при $p=4$
+исходные матрицы дополняются до $4\times4$. Программа вывела ровно
+три строки без добавленных элементов. Дополнительно выполнены
+поэлементные проверки на восьми наборах с порядками от 1 до 49,
+на решётках $2\times2$, $3\times3$ и $4\times4$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.6\textheight,keepaspectratio]{screenshots/fox_example.png}
+\caption{Контрольное умножение матриц на одном и четырёх процессах}
+\label{fig:example}
+\end{figure}
+
+\section{Экспериментальное исследование}
+
+\subsection{Методика измерения}
+
+Измерения выполнены в Release на Intel Core i5-12400F с шестью
+физическими ядрами и двенадцатью логическими процессорами. Использованы
+Linux, Open MPI 5.0.11 и GCC 16.2.1. При $p=1,4,9$ применялась
+привязка к аппаратным потокам. Запуски с $p=16$ шли без привязки
+и с переподпиской. Режимы с 4 и 9 процессами используют один физический
+узел. Отдельно влияние размещения по ядрам не исследовалось.
+
+Порядки матриц: 10, 50, 100, 200, 500, 1000, 2000.
+Измерены $p=1,4,9,16$. Значения 2 и 8 из общих рекомендаций
+не дают квадратной решётки. Режимы с 25 и более процессами не измерялись.
+Для каждого сочетания выполнена одна прогревочная итерация и пять
+измерительных. Входные матрицы генерируются со значениями от $-10$
+до 10 и одинаковы для всех $p$ при данном $m$.
+При тесте на больших матрицах вместо печати проверялись контрольные
+суммы результата, совпавшие с последовательным запуском во всех опытах.
+
+Таймер \texttt{MPI\_Wtime} в параллельном режиме охватывает раздачу
+двух матриц, ядро Фокса и сбор результата. Отдельно измерялась
+длительность ядра между раздачей и сбором. Инициализация MPI,
+создание топологии и типов, формирование матриц, обнуление $C$,
+стартовый барьер, контрольная сумма и вывод находятся вне замера.
+Для каждого интервала брали максимум локальных длительностей рангов,
+а затем медиану пяти повторов. В последовательном режиме измерялось
+умножение тем же локальным ядром после обнуления $C$.
+
+Фрагмент консольной сводки приведён на рисунке~\ref{fig:benchmark}.
+Скрипт сохраняет отдельные отсчёты и сводные значения в CSV.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.57\textheight,keepaspectratio]{screenshots/fox_benchmark.png}
+\caption{Фрагмент консольной сводки измерений}
+\label{fig:benchmark}
+\end{figure}
+
+\subsection{Время, ускорение и эффективность}
+
+По медианам рассчитаны ускорение $S_p$, коэффициент замедления $D_p$
+и эффективность $E_p$ по формулам~\eqref{eq:metrics}.
+\begin{equation}
+\label{eq:metrics}
+ S_p=T_1/T_p,\qquad D_p=T_p/T_1,\qquad E_p=S_p/p,
+\end{equation}
+где $T_1$ --- время последовательного алгоритма, $T_p$ --- полное
+измеренное время Фокса. Значения $D_p>1$ соответствуют замедлению.
+
+Результаты для всех порядков матриц приведены в таблице~\ref{tab:measure}.
+Две зависимости времени показаны на рисунках~\ref{fig:time-size}
+и~\ref{fig:time-p}. Маркеры обозначают измеренные конфигурации.
+Линии соединяют соседние точки для удобства чтения.
+
+\input{../results/main_table.tex}
+
+\PlotFigure{\BySize{median_ms}{$T$, мс}}
+  {Медианное время в зависимости от порядка матриц}{fig:time-size}
+\PlotFigure{\ByProcess{median_ms}{$T$, мс}}
+  {Медианное время в зависимости от числа процессов}{fig:time-p}
+
+Ускорение показано на рисунках~\ref{fig:speed-size} и~\ref{fig:speed-p}.
+Для чтения области замедления отдельно приведены графики $D_p$
+на рисунках~\ref{fig:slow-size} и~\ref{fig:slow-p}.
+Эффективность показана на рисунках~\ref{fig:eff-size} и~\ref{fig:eff-p}.
+
+\PlotFigure{\BySize{speedup}{$S_p$}}
+  {Ускорение в зависимости от порядка матриц}{fig:speed-size}
+\PlotFigure{\ByProcess{speedup}{$S_p$}}
+  {Ускорение в зависимости от числа процессов}{fig:speed-p}
+\PlotFigure{\BySize{slowdown}{$D_p$}}
+  {Коэффициент замедления в зависимости от порядка матриц}{fig:slow-size}
+\PlotFigure{\ByProcess{slowdown}{$D_p$}}
+  {Коэффициент замедления в зависимости от числа процессов}{fig:slow-p}
+\PlotFigure{\BySize{efficiency}{$E_p$}}
+  {Эффективность в зависимости от порядка матриц}{fig:eff-size}
+\PlotFigure{\ByProcess{efficiency}{$E_p$}}
+  {Эффективность в зависимости от числа процессов}{fig:eff-p}
+
+Для $m=10$ все параллельные запуски медленнее последовательного.
+На четырёх процессах замедление равно 5,00, на девяти --- 23,32,
+на шестнадцати --- 57,74. Объём арифметики в блоке мал, а число
+коллективных вызовов и вертикальных сдвигов растёт с $q$.
+Дополнение с 10 до 12 при $p=9$ и $p=16$ добавляет 72,8\,\% операций
+к расчёту без дополнения.
+
+При $p=4$ пересечение уровня $S_p=1$ лежит между измеренными
+порядками 10 и 50. При $p=9$ оно лежит между 200 и 500, при $p=16$ ---
+между 100 и 200.
+В точках $p=9$, $m=200$ и 500 соседние медианы ускорения равны 0,70 и
+3,46. Это изменение согласуется с ростом доли локальной арифметики.
+Точный порог внутри интервала не измерялся.
+
+При $m=500$ переход от 4 к 9 процессам уменьшил время с 20,616 до
+9,704~мс, а переход от 9 к 16 увеличил его до 20,409~мс. Диапазон
+при $p=9$ составил 9,674–13,038~мс, при $p=16$ --- 16,212–29,784~мс.
+Это наблюдаемый разворот кривой по числу процессов. На 16 процессах
+возрастают число шагов и конкуренция за аппаратные потоки. Отдельный
+вклад этих факторов по измерениям определить нельзя.
+
+При $m=2000$ наибольшее измеренное ускорение равно 3,71 при $p=9$,
+эффективность составляет 41,2\,\%. Медиана при $p=16$ выше
+(608,966~мс против 585,441~мс), но диапазоны пересекаются:
+562,763–646,568 и 584,097–587,140~мс. Эти данные не подтверждают
+устойчивого различия между двумя режимами для $m=2000$.
+
+\subsection{Сопоставление с теорией}
+
+Таблица~\ref{tab:theory} сопоставляет расчётное время локальной
+работы по формуле~\eqref{eq:model-cal} с медианой ядра и медианой
+полного времени при $p=4$.
+
+\input{../results/theory_table.tex}
+
+При $m=10$ полное время в 20,0 раза выше идеальной оценки.
+При $m=2000$ отношение снижается до 2,37. Тенденция согласуется с
+моделью~\eqref{eq:kernel}: вычислительная часть растёт кубически,
+а объём одного сообщения при фиксированном $p$ --- квадратично.
+При $m=2000$ медиана ядра равна 1277,034~мс, а полная медиана ---
+1288,515~мс. Существенная часть расхождения с идеальной оценкой
+сохраняется уже внутри ядра, где действуют рассылки, обмены и
+особенности выполнения локального умножения. Разность двух медиан
+характеризует их разрыв, а длительности фаз и расходы на каждую
+операцию отдельно не измерялись.
+
+\section{Выводы}
+
+Реализованы последовательное умножение и блочный алгоритм Фокса MPI.
+Квадратная топология задаёт горизонтальную рассылку $A$ и циклический
+вертикальный обмен $B$. Каждый процесс накапливает свой блок $C$.
+Нулевое дополнение позволяет обрабатывать размеры, не кратные стороне
+решётки. Результаты подтверждены поэлементными проверками и контрольными
+суммами.
+
+Ускорение зависит от объёма вычислений. При $m=10$ все MPI-режимы дали
+замедление. При $m=500$ выигрыш от роста числа процессов до 9 сменился
+увеличением времени при 16 процессах с переподпиской. Лучшее ускорение
+в серии составило 3,71 при $m=2000$, $p=9$. Идеальное распределение
+арифметических операций переоценивает выигрыш, поскольку дополнительно
+действуют обмены, ожидание процессов и ограничения памяти.
+
+\section{Список использованных источников}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.25cm]
+\item Fox G. C., Otto S. W., Hey A. J. G. Matrix algorithms on a hypercube I:
+Matrix multiplication. Parallel Computing. 1987. Vol. 4, no. 1. P. 17--31.
+\url{https://doi.org/10.1016/0167-8191(87)90060-3}.
+\item MPI Forum. MPI: A Message-Passing Interface Standard. Version 4.1.
+2023. Разделы об обменах, коллективных операциях и виртуальных топологиях.
+\url{https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report.pdf}.
+\item Мараховский В.~Б., Розенблюм Л.~Я., Яковлев А.~В.
+Моделирование параллельных процессов. Сети Петри.
+СПб.: Профессиональная литература, 2014.
+\end{enumerate}
+
+\clearpage
+\section*{ПРИЛОЖЕНИЕ А\\Листинг программы}
+
+\begin{singlespace}
+\VerbatimInput[fontsize=\small,baselinestretch=0.92,breaklines=true,breakanywhere=true]{../src/matrix_fox.c}
+\end{singlespace}
+
+\end{document}

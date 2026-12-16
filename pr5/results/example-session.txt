@@ -1,0 +1,16 @@
+$ cat pr5/examples/matrices_3x3.txt
+3
+1 2 -1
+0 3 2
+4 -2 1
+2 1 0
+-1 3 2
+4 0 -2
+$ mpirun -np 1 ./build/pr5-release/matrix_fox seq < pr5/examples/matrices_3x3.txt
+-4 7 6
+5 9 2
+14 -2 -6
+$ mpirun -np 4 ./build/pr5-release/matrix_fox fox < pr5/examples/matrices_3x3.txt
+-4 7 6
+5 9 2
+14 -2 -6
